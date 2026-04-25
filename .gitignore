@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Rider
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Logs
+*.log

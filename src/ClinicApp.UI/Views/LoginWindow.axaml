@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.Views.LoginWindow"
+        Title="Вход — Клиника «Здоровье»"
+        Width="440" Height="480"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        Background="{StaticResource PageBackground}">
+    <Grid>
+        <Border Margin="24" Padding="32" CornerRadius="12"
+                Background="White" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                BoxShadow="0 4 12 0 #18000000">
+            <StackPanel>
+                <Border Width="60" Height="60" CornerRadius="30" HorizontalAlignment="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Offset="0" Color="#2563EB"/>
+                            <GradientStop Offset="1" Color="#14B8A6"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="+" FontSize="36" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <TextBlock Text="Клиника «Здоровье»" Classes="h1"
+                           HorizontalAlignment="Center" Margin="0,14,0,2"/>
+                <TextBlock Text="Вход в систему" Classes="muted"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Classes="label" Text="Логин" Margin="0,22,0,4"/>
+                <TextBox x:Name="LoginBox"/>
+
+                <TextBlock Classes="label" Text="Пароль"/>
+                <TextBox x:Name="PasswordBox" PasswordChar="•"/>
+
+                <Button Content="Войти" Classes="primary" IsDefault="True"
+                        Click="OnLoginClick" HorizontalAlignment="Stretch" Margin="0,20,0,0"/>
+
+                <Button Content="Отмена" Classes="ghost"
+                        Click="OnCancelClick" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+
+                <TextBlock Classes="muted" FontSize="11" TextAlignment="Center" Margin="0,14,0,0"
+                           Text="Тестовые данные: admin / admin123"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

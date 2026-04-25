@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.Views.PatientEditWindow"
+        Title="Пациенты"
+        Width="1060" Height="640"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+    <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,400">
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,14">
+            <TextBlock Classes="h1" Text="Пациенты"/>
+            <TextBlock Classes="muted" Text="Регистрация и редактирование карточек пациентов"/>
+        </StackPanel>
+
+        <!-- Поиск -->
+        <Border Grid.Row="1" Grid.Column="0" Classes="card" Padding="12" Margin="0,0,12,12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="SearchBox" Width="300" Watermark="ФИО, телефон или полис" KeyUp="OnSearchKeyUp" Margin="0,0,8,0"/>
+                <Button Content="Найти"    Classes="primary" Click="OnSearchClick"  Margin="0,0,8,0"/>
+                <Button Content="Обновить"                   Click="OnRefreshClick"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Таблица -->
+        <Border Grid.Row="2" Grid.Column="0" Classes="card" Padding="0" Margin="0,0,12,0">
+            <DataGrid x:Name="PatientsGrid"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single"
+                      SelectionChanged="OnSelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Фамилия"    Binding="{Binding LastName}"  Width="*"/>
+                    <DataGridTextColumn Header="Имя"        Binding="{Binding FirstName}" Width="*"/>
+                    <DataGridTextColumn Header="Отчество"   Binding="{Binding MiddleName}" Width="*"/>
+                    <DataGridTextColumn Header="Дата рожд." Binding="{Binding BirthDate, StringFormat=\{0:dd.MM.yyyy\}}" Width="110"/>
+                    <DataGridTextColumn Header="Телефон"    Binding="{Binding Phone}"     Width="140"/>
+                    <DataGridTextColumn Header="Полис"      Binding="{Binding PolicyNumber}" Width="140"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Редактор -->
+        <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Classes="card">
+            <ScrollViewer>
+                <StackPanel>
+                    <TextBlock Classes="h2" Text="Карточка пациента"/>
+
+                    <TextBlock Classes="label" Text="Фамилия*"/>
+                    <TextBox x:Name="LastNameBox"/>
+
+                    <TextBlock Classes="label" Text="Имя*"/>
+                    <TextBox x:Name="FirstNameBox"/>
+
+                    <TextBlock Classes="label" Text="Отчество"/>
+                    <TextBox x:Name="MiddleNameBox"/>
+
+                    <TextBlock Classes="label" Text="Дата рождения*"/>
+                    <DatePicker x:Name="BirthDatePicker"/>
+
+                    <TextBlock Classes="label" Text="Пол"/>
+                    <ComboBox x:Name="GenderBox" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="Мужской" Tag="1"/>
+                        <ComboBoxItem Content="Женский" Tag="2"/>
+                    </ComboBox>
+
+                    <TextBlock Classes="label" Text="Телефон*"/>
+                    <TextBox x:Name="PhoneBox" Watermark="+7 999 123-45-67"/>
+
+                    <TextBlock Classes="label" Text="Полис ОМС*"/>
+                    <TextBox x:Name="PolicyBox"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="BtnNew"       Content="Новый"     Classes="success" Click="OnNewClick"       Margin="4,0"/>
+            <Button x:Name="BtnSave"      Content="Сохранить" Classes="primary" Click="OnSaveClick"      Margin="4,0"/>
+            <Button x:Name="BtnDelete"    Content="Удалить"   Classes="danger"  Click="OnDeleteClick"    Margin="4,0"/>
+            <Button x:Name="BtnExportPdf" Content="📄 Экспорт PDF"               Click="OnExportPdfClick" Margin="4,0"/>
+            <Button Content="Закрыть"                         Click="OnCloseClick" Margin="4,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

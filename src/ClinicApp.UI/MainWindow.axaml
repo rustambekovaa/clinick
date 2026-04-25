@@ -1,0 +1,204 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.MainWindow"
+        Title="Клиника «Здоровье» — АИС"
+        Width="1180" Height="740"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBackground}">
+    <DockPanel>
+
+        <!-- Верхнее меню -->
+        <Menu DockPanel.Dock="Top" Classes="topbar">
+            <MenuItem Header="_Файл">
+                <MenuItem Header="Выход" Click="OnExitClick"/>
+            </MenuItem>
+            <MenuItem x:Name="CatalogsMenu" Header="_Справочники">
+                <MenuItem x:Name="MenuPatients" Header="Пациенты"  Click="OnPatientsClick"/>
+                <MenuItem x:Name="MenuDoctors"  Header="Врачи"     Click="OnDoctorsClick"/>
+                <MenuItem x:Name="MenuServices" Header="Услуги"    Click="OnServicesClick"/>
+            </MenuItem>
+            <MenuItem Header="_Работа">
+                <MenuItem x:Name="MenuAppointments" Header="Запись на приём"   Click="OnAppointmentsClick"/>
+                <MenuItem x:Name="MenuVisits"       Header="История посещений" Click="OnVisitsClick"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Нижний статус -->
+        <Border DockPanel.Dock="Bottom" Background="White"
+                BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0"
+                Padding="12,6">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" x:Name="StatusText" Classes="muted" Text="Готов"/>
+                <TextBlock Grid.Column="1" x:Name="UserText" FontWeight="SemiBold"/>
+            </Grid>
+        </Border>
+
+        <!-- Главный контент -->
+        <ScrollViewer>
+            <StackPanel Margin="32" Spacing="20">
+
+                <!-- Hero -->
+                <Border Padding="28" CornerRadius="12"
+                        BoxShadow="0 2 8 0 #18000000">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Offset="0" Color="#2563EB"/>
+                            <GradientStop Offset="1" Color="#14B8A6"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Клиника «Здоровье»" FontSize="28" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Автоматизированная информационная система"
+                                   FontSize="15" Foreground="#E0F2FE"/>
+                        <TextBlock x:Name="WelcomeText" FontSize="13" Foreground="#E0F2FE" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Dashboard KPI -->
+                <TextBlock x:Name="DashboardHeader" Classes="h2" Text="Сводка"/>
+
+                <UniformGrid Columns="5" Rows="1">
+                    <Border Classes="card" Padding="18" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="Пациентов" Classes="muted" FontSize="12"/>
+                            <TextBlock x:Name="KpiPatients" Text="—" FontSize="26" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Padding="18" Margin="4,0">
+                        <StackPanel>
+                            <TextBlock Text="Записей сегодня" Classes="muted" FontSize="12"/>
+                            <TextBlock x:Name="KpiToday" Text="—" FontSize="26" FontWeight="Bold" Foreground="#2563EB" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Padding="18" Margin="4,0">
+                        <StackPanel>
+                            <TextBlock Text="За неделю" Classes="muted" FontSize="12"/>
+                            <TextBlock x:Name="KpiWeek" Text="—" FontSize="26" FontWeight="Bold" Foreground="#14B8A6" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Padding="18" Margin="4,0">
+                        <StackPanel>
+                            <TextBlock Text="Визитов (месяц)" Classes="muted" FontSize="12"/>
+                            <TextBlock x:Name="KpiVisits" Text="—" FontSize="26" FontWeight="Bold" Foreground="#16A34A" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Padding="18" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Выручка (месяц)" Classes="muted" FontSize="12"/>
+                            <TextBlock x:Name="KpiRevenue" Text="—" FontSize="22" FontWeight="Bold" Foreground="#F59E0B" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">
+                    <!-- Топ врачей -->
+                    <Border Grid.Column="0" Classes="card" Padding="16" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="Топ врачей месяца" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="TopDoctorsGrid"
+                                      AutoGenerateColumns="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" MaxHeight="220">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Врач"           Binding="{Binding DoctorName}"       Width="*"/>
+                                    <DataGridTextColumn Header="Специализация"  Binding="{Binding Specialization}"   Width="*"/>
+                                    <DataGridTextColumn Header="Записей"        Binding="{Binding AppointmentCount}" Width="90"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="TopDoctorsEmpty" Classes="muted" Text="Нет данных за месяц"
+                                       FontSize="12" Margin="0,6,0,0" IsVisible="False"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Расписание на сегодня -->
+                    <Border Grid.Column="1" Classes="card" Padding="16" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Расписание на сегодня" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="TodayGrid"
+                                      AutoGenerateColumns="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" MaxHeight="220">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Время"   Binding="{Binding Time, StringFormat=\{0:HH:mm\}}" Width="70"/>
+                                    <DataGridTextColumn Header="Пациент" Binding="{Binding PatientName}" Width="*"/>
+                                    <DataGridTextColumn Header="Врач"    Binding="{Binding DoctorName}"  Width="*"/>
+                                    <DataGridTextColumn Header="Статус"  Binding="{Binding StatusText}"  Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="TodayEmpty" Classes="muted" Text="На сегодня записей нет"
+                                       FontSize="12" Margin="0,6,0,0" IsVisible="False"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Разделы -->
+                <TextBlock x:Name="CatalogsHeader" Classes="h2" Text="Справочники"/>
+
+                <UniformGrid x:Name="CatalogsGrid" Columns="3" Rows="1">
+                    <Button x:Name="BtnPatients" Click="OnPatientsClick"
+                            Margin="0,0,12,0" Padding="20" Background="White"
+                            BorderBrush="{StaticResource BorderSubtle}" CornerRadius="10"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="👤" FontSize="28"/>
+                            <TextBlock Text="Пациенты" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            <TextBlock Text="Регистрация и редактирование карточек"
+                                       Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnDoctors" Click="OnDoctorsClick"
+                            Margin="6,0" Padding="20" Background="White"
+                            BorderBrush="{StaticResource BorderSubtle}" CornerRadius="10"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="🩺" FontSize="28"/>
+                            <TextBlock Text="Врачи" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            <TextBlock Text="Штат клиники и специализации"
+                                       Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnServices" Click="OnServicesClick"
+                            Margin="12,0,0,0" Padding="20" Background="White"
+                            BorderBrush="{StaticResource BorderSubtle}" CornerRadius="10"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="💊" FontSize="28"/>
+                            <TextBlock Text="Услуги" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            <TextBlock Text="Прайс-лист клиники"
+                                       Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <TextBlock x:Name="WorkHeader" Classes="h2" Text="Работа" Margin="0,8,0,0"/>
+
+                <UniformGrid x:Name="WorkGrid" Columns="2" Rows="1">
+                    <Button x:Name="BtnAppointments" Click="OnAppointmentsClick"
+                            Margin="0,0,12,0" Padding="20" Background="White"
+                            BorderBrush="{StaticResource BorderSubtle}" CornerRadius="10"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="📅" FontSize="28"/>
+                            <TextBlock Text="Запись на приём" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            <TextBlock Text="Планирование записей пациентов к врачам"
+                                       Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnVisits" Click="OnVisitsClick"
+                            Margin="12,0,0,0" Padding="20" Background="White"
+                            BorderBrush="{StaticResource BorderSubtle}" CornerRadius="10"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="📋" FontSize="28"/>
+                            <TextBlock Text="История посещений" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            <TextBlock Text="Диагнозы и назначения по визитам"
+                                       Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

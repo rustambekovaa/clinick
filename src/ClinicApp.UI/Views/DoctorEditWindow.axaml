@@ -1,0 +1,87 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.Views.DoctorEditWindow"
+        Title="Врачи"
+        Width="1060" Height="640"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+
+    <Grid Margin="20" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,400">
+
+        <!-- Шапка -->
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,16">
+            <TextBlock Classes="h1" Text="Врачи клиники"/>
+            <TextBlock Classes="muted" Text="Управление врачами и их учётными записями"/>
+        </StackPanel>
+
+        <!-- Таблица -->
+        <Border Grid.Row="1" Grid.Column="0" Classes="card" Padding="0" Margin="0,0,12,0">
+            <DataGrid x:Name="DoctorsGrid"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Фамилия" Binding="{Binding LastName}" Width="*"/>
+                    <DataGridTextColumn Header="Имя" Binding="{Binding FirstName}" Width="*"/>
+                    <DataGridTextColumn Header="Специализация" Binding="{Binding Specialization}" Width="*"/>
+                    <DataGridTextColumn Header="Кабинет" Binding="{Binding Cabinet}" Width="90"/>
+                    <DataGridTextColumn Header="Стаж, лет" Binding="{Binding ExperienceYears}" Width="90"/>
+                    <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="130"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Редактор -->
+        <Border Grid.Row="1" Grid.Column="1" Classes="card">
+            <ScrollViewer>
+                <StackPanel>
+                    <TextBlock Classes="h2" Text="Карточка врача"/>
+
+                    <TextBlock Classes="label" Text="Фамилия*"/>
+                    <TextBox x:Name="LastNameBox"/>
+
+                    <TextBlock Classes="label" Text="Имя*"/>
+                    <TextBox x:Name="FirstNameBox"/>
+
+                    <TextBlock Classes="label" Text="Отчество"/>
+                    <TextBox x:Name="MiddleNameBox"/>
+
+                    <TextBlock Classes="label" Text="Специализация*"/>
+                    <TextBox x:Name="SpecializationBox" Watermark="Терапевт, кардиолог, педиатр…"/>
+
+                    <TextBlock Classes="label" Text="Телефон"/>
+                    <TextBox x:Name="PhoneBox"/>
+
+                    <TextBlock Classes="label" Text="Кабинет"/>
+                    <TextBox x:Name="CabinetBox"/>
+
+                    <TextBlock Classes="label" Text="Стаж (лет)"/>
+                    <NumericUpDown x:Name="ExperienceBox" Minimum="0" Maximum="70" Value="0"/>
+
+                    <Border Background="#EFF6FF" CornerRadius="6" Padding="10" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Foreground="#1E3A8A"
+                                       Text="Учётная запись (только при создании)"/>
+                            <TextBlock Classes="muted" FontSize="11"
+                                       Text="Логин и пароль для входа врача в систему"/>
+
+                            <TextBlock Classes="label" Text="Логин"/>
+                            <TextBox x:Name="LoginBox"/>
+
+                            <TextBlock Classes="label" Text="Пароль"/>
+                            <TextBox x:Name="PasswordBox" PasswordChar="•"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Новый"    Classes="success" Click="OnNewClick"    Margin="4,0"/>
+            <Button Content="Сохранить" Classes="primary" Click="OnSaveClick"   Margin="4,0"/>
+            <Button Content="Удалить"   Classes="danger"  Click="OnDeleteClick" Margin="4,0"/>
+            <Button Content="Закрыть"                      Click="OnCloseClick" Margin="4,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

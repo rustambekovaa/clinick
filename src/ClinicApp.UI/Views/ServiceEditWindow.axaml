@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.Views.ServiceEditWindow"
+        Title="Услуги"
+        Width="1000" Height="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+
+    <Grid Margin="20" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,380">
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,16">
+            <TextBlock Classes="h1" Text="Каталог услуг"/>
+            <TextBlock Classes="muted" Text="Прайс-лист клиники: наименования, цены и длительность процедур"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Grid.Column="0" Classes="card" Padding="0" Margin="0,0,12,0">
+            <DataGrid x:Name="ServicesGrid"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="2*"/>
+                    <DataGridTextColumn Header="Цена, сом" Binding="{Binding Price, StringFormat=\{0:N2\}}" Width="120"/>
+                    <DataGridTextColumn Header="Длит., мин" Binding="{Binding DurationMinutes}" Width="110"/>
+                    <DataGridTextColumn Header="Активна" Binding="{Binding IsActive}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="1" Classes="card">
+            <ScrollViewer>
+                <StackPanel>
+                    <TextBlock Classes="h2" Text="Карточка услуги"/>
+
+                    <TextBlock Classes="label" Text="Название*"/>
+                    <TextBox x:Name="NameBox"/>
+
+                    <TextBlock Classes="label" Text="Описание"/>
+                    <TextBox x:Name="DescriptionBox" AcceptsReturn="True" MinHeight="80" TextWrapping="Wrap"/>
+
+                    <TextBlock Classes="label" Text="Цена (сом)*"/>
+                    <NumericUpDown x:Name="PriceBox" Minimum="0" Maximum="1000000" Increment="100" Value="0" FormatString="N2"/>
+
+                    <TextBlock Classes="label" Text="Длительность (минут)*"/>
+                    <NumericUpDown x:Name="DurationBox" Minimum="5" Maximum="480" Increment="5" Value="15"/>
+
+                    <CheckBox x:Name="IsActiveBox" Content="Услуга доступна" Margin="0,16,0,0" IsChecked="True"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Новая"    Classes="success" Click="OnNewClick"    Margin="4,0"/>
+            <Button Content="Сохранить" Classes="primary" Click="OnSaveClick"   Margin="4,0"/>
+            <Button Content="Удалить"   Classes="danger"  Click="OnDeleteClick" Margin="4,0"/>
+            <Button Content="Закрыть"                      Click="OnCloseClick" Margin="4,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

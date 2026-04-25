@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.Views.VisitsWindow"
+        Title="История посещений"
+        Width="1200" Height="720"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+
+    <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,450">
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,14">
+            <TextBlock Classes="h1" Text="История посещений"/>
+            <TextBlock Classes="muted" Text="Визиты пациентов, диагнозы и назначения"/>
+        </StackPanel>
+
+        <!-- Фильтр -->
+        <Border Grid.Row="1" Grid.Column="0" Classes="card" Margin="0,0,12,12" Padding="12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Пациент:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="PatientFilter" Width="280" Margin="0,0,8,0"/>
+                <Button Content="Показать" Classes="primary" Click="OnFilterClick" Margin="0,0,8,0"/>
+                <Button Content="Все"                       Click="OnShowAllClick"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Таблица визитов + детали снизу -->
+        <Grid Grid.Row="2" Grid.Column="0" RowDefinitions="*,Auto,220" Margin="0,0,12,0">
+
+            <Border Grid.Row="0" Classes="card" Padding="0">
+                <DataGrid x:Name="VisitsGrid"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionChanged="OnVisitSelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Дата"     Binding="{Binding VisitDate, StringFormat=\{0:dd.MM.yyyy HH:mm\}}" Width="140"/>
+                        <DataGridTextColumn Header="Пациент"  Binding="{Binding PatientName}" Width="*"/>
+                        <DataGridTextColumn Header="Врач"     Binding="{Binding DoctorName}"  Width="*"/>
+                        <DataGridTextColumn Header="Диагноз"  Binding="{Binding Diagnosis}"   Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <TextBlock Grid.Row="1" Classes="h2" Text="Подробности визита" Margin="0,12,0,6"/>
+
+            <Border Grid.Row="2" Classes="card">
+                <ScrollViewer>
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="Жалобы:"/>
+                        <TextBlock x:Name="DetailComplaints" Classes="muted" TextWrapping="Wrap" Margin="0,2,0,8"/>
+
+                        <TextBlock FontWeight="SemiBold" Text="Назначения:"/>
+                        <TextBlock x:Name="DetailPrescription" Classes="muted" TextWrapping="Wrap" Margin="0,2,0,8"/>
+
+                        <TextBlock FontWeight="SemiBold" Text="Рекомендации:"/>
+                        <TextBlock x:Name="DetailRecommendations" Classes="muted" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Форма создания визита -->
+        <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Classes="card">
+            <ScrollViewer>
+                <StackPanel>
+                    <TextBlock Classes="h2" Text="Оформить визит"/>
+                    <TextBlock Classes="muted" FontSize="12"
+                               Text="Создание записи в истории болезни по факту приёма. Запись автоматически перейдёт в статус «Проведён»."/>
+
+                    <TextBlock Classes="label" Text="Запланированный приём*"/>
+                    <ComboBox x:Name="AppointmentCombo" HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Classes="label" Text="Жалобы*"/>
+                    <TextBox x:Name="ComplaintsBox" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap"/>
+
+                    <TextBlock Classes="label" Text="Диагноз*"/>
+                    <TextBox x:Name="DiagnosisBox" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap"/>
+
+                    <TextBlock Classes="label" Text="Назначения"/>
+                    <TextBox x:Name="PrescriptionBox" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap"/>
+
+                    <TextBlock Classes="label" Text="Рекомендации"/>
+                    <TextBox x:Name="RecommendationsBox" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap"/>
+
+                    <Button Content="Сохранить визит"
+                            Classes="success" HorizontalAlignment="Stretch"
+                            Click="OnSaveVisitClick" Margin="0,16,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Закрыть" Click="OnCloseClick" Margin="4,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

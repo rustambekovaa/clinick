@@ -1,0 +1,87 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClinicApp.UI.Views.AppointmentsWindow"
+        Title="Запись на приём"
+        Width="1180" Height="700"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+
+    <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,420">
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,14">
+            <TextBlock Classes="h1" Text="Запись на приём"/>
+            <TextBlock Classes="muted" Text="Планирование и управление записями пациентов к врачам"/>
+        </StackPanel>
+
+        <!-- Фильтр -->
+        <Border Grid.Row="1" Grid.Column="0" Classes="card" Margin="0,0,12,12" Padding="12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Фильтр по дате:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <DatePicker x:Name="FilterDate" Margin="0,0,8,0"/>
+                <Button Content="Показать" Classes="primary" Click="OnFilterClick" Margin="0,0,8,0"/>
+                <Button Content="Все"                       Click="OnShowAllClick"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Таблица записей -->
+        <Border Grid.Row="2" Grid.Column="0" Classes="card" Padding="0" Margin="0,0,12,0">
+            <DataGrid x:Name="AppointmentsGrid"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Дата и время" Binding="{Binding DateTime, StringFormat=\{0:dd.MM.yyyy HH:mm\}}" Width="140"/>
+                    <DataGridTextColumn Header="Пациент"     Binding="{Binding PatientName}" Width="*"/>
+                    <DataGridTextColumn Header="Врач"        Binding="{Binding DoctorName}"  Width="*"/>
+                    <DataGridTextColumn Header="Услуга"      Binding="{Binding ServiceName}" Width="*"/>
+                    <DataGridTextColumn Header="Статус"      Binding="{Binding StatusText}"  Width="120"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Форма создания -->
+        <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Classes="card">
+            <ScrollViewer>
+                <StackPanel>
+                    <TextBlock Classes="h2" Text="Новая запись"/>
+
+                    <TextBlock Classes="label" Text="Пациент*"/>
+                    <ComboBox x:Name="PatientCombo" HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Classes="label" Text="Врач*"/>
+                    <ComboBox x:Name="DoctorCombo" HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Classes="label" Text="Услуга*"/>
+                    <ComboBox x:Name="ServiceCombo" HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Classes="label" Text="Дата приёма*"/>
+                    <DatePicker x:Name="AppointmentDate"/>
+
+                    <Grid ColumnDefinitions="*,8,*" Margin="0,8,0,0">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="label" Text="Часы"/>
+                            <NumericUpDown x:Name="HourBox" Minimum="8" Maximum="20" Value="10"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="label" Text="Минуты"/>
+                            <NumericUpDown x:Name="MinuteBox" Minimum="0" Maximum="59" Increment="5" Value="0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Classes="label" Text="Заметки"/>
+                    <TextBox x:Name="NotesBox" AcceptsReturn="True" MinHeight="70" TextWrapping="Wrap"/>
+
+                    <Button x:Name="BtnCreate" Content="Создать запись"
+                            Classes="success" HorizontalAlignment="Stretch"
+                            Click="OnCreateClick" Margin="0,16,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Нижние кнопки -->
+        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="BtnCancelAppt" Content="Отменить запись" Classes="warn" Click="OnCancelAppointmentClick" Margin="4,0"/>
+            <Button Content="Закрыть"                         Click="OnCloseClick"            Margin="4,0"/>
+        </StackPanel>
+    </Grid>
+</Window>
