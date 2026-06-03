@@ -6,6 +6,7 @@ using Avalonia.Markup.Xaml;
 using ClinicApp.Business.Services;
 using ClinicApp.Data;
 using ClinicApp.Domain.Interfaces;
+using ClinicApp.UI.Helpers;
 using ClinicApp.UI.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -39,6 +40,13 @@ public partial class App : Application
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Контекст текущего пользователя (читает из статического UserSession в UI)
+        services.AddScoped<ICurrentUserContext, CurrentUserContext>();
+
+        // Сервис аудита — должен регистрироваться до тех, кто его использует
+        services.AddScoped<IAuditLogService, AuditLogService>();
+
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IPatientService, PatientService>();
         services.AddScoped<IDoctorService, DoctorService>();

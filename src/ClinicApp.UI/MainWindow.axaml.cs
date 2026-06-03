@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Linq;
+using System.Text;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using ClinicApp.Business.Services;
@@ -12,6 +14,12 @@ namespace ClinicApp.UI;
 public partial class MainWindow : Window
 {
     private readonly IDashboardService? _dashboardService;
+    private readonly IAppointmentService? _appointmentService;
+    private readonly IDoctorService? _doctorService;
+    private readonly IPatientService? _patientService;
+
+    /// <summary>Окно времени для напоминаний о ближайших приёмах.</summary>
+    private static readonly TimeSpan ReminderWindow = TimeSpan.FromHours(2);
 
     public MainWindow()
     {
@@ -26,10 +34,21 @@ public partial class MainWindow : Window
         ApplyRoleVisibility();
     }
 
-    public MainWindow(IDashboardService dashboardService) : this()
+    public MainWindow(IDashboardService dashboardService,
+                      IAppointmentService appointmentService,
+                      IDoctorService doctorService,
+                      IPatientService patientService) : this()
     {
-        _dashboardService = dashboardService;
-        Opened += async (_, _) => await LoadDashboardAsync();
+        _dashboardService   = dashboardService;
+        _appointmentService = appointmentService;
+        _doctorService      = doctorService;
+        _patientService     = patientService;
+
+        Opened += async (_, _) =>
+        {
+            await LoadDashboardAsync();
+            await ShowDoctorRemindersAsync();
+        };
     }
 
     /// <summary>
@@ -88,6 +107,58 @@ public partial class MainWindow : Window
         // Посещения — врач и админ
         BtnVisits.IsVisible  = UserSession.CanManageVisits;
         MenuVisits.IsVisible = UserSession.CanManageVisits;
+    }
+
+    /// <summary>
+    /// Если вошёл врач — показываем напоминание о его ближайших приёмах
+    /// (на ближайшие два часа). Регистратор и администратор уведомлений не получают.
+    /// </summary>
+    private async System.Threading.Tasks.Task ShowDoctorRemindersAsync()
+    {
+        if (!UserSession.IsDoctor) return;
+        if (_appointmentService is null || _doctorService is null || _patientService is null) return;
+        if (UserSession.CurrentUser is null) return;
+
+        try
+        {
+            var doctor = await _doctorService.GetByUserIdAsync(UserSession.CurrentUser.Id);
+            if (doctor is null) return;
+
+            var upcoming = (await _appointmentService.GetUpcomingForDoctorAsync(doctor.Id, ReminderWindow)).ToList();
+            if (upcoming.Count == 0) return;
+
+            // Подтягиваем имена пациентов одним запросом, без N+1
+            var patients = (await _patientService.GetAllAsync()).ToDictionary(p => p.Id);
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"У вас {DeclineAppointments(upcoming.Count)} в ближайшие 2 часа:");
+            sb.AppendLine();
+            foreach (var a in upcoming)
+            {
+                var name = patients.TryGetValue(a.PatientId, out var p)
+                    ? p.FullName
+                    : $"пациент #{a.PatientId}";
+                sb.AppendLine($"• {a.AppointmentDate:HH:mm} — {name}");
+            }
+
+            await MessageBox.Info(this, sb.ToString().TrimEnd());
+        }
+        catch
+        {
+            // Сбой напоминаний не должен мешать работе — молчаливо игнорируем.
+        }
+    }
+
+    private static string DeclineAppointments(int n)
+    {
+        int last2 = n % 100;
+        int last1 = n % 10;
+        string word;
+        if (last2 >= 11 && last2 <= 14) word = "запланированных приёмов";
+        else if (last1 == 1)            word = "запланированный приём";
+        else if (last1 >= 2 && last1 <= 4) word = "запланированных приёма";
+        else                            word = "запланированных приёмов";
+        return $"{n} {word}";
     }
 
     private static string RoleText(Domain.Enums.UserRole role) => role switch
